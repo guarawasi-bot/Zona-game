@@ -150,15 +150,11 @@ const GameCanvas = ({ gameState, updateGameState }) => {
             </div>
           </div>
 
-          {/* NPCs */}
+          {/* NPCs в стиле Тюряга */}
           {locationNpcs.map((npc, index) => (
             <div
               key={npc.id}
-              className={`absolute w-10 h-10 rounded-full border-2 cursor-pointer transition-all duration-200 hover:scale-110 ${
-                npc.type === 'guard' ? 'bg-red-500 border-red-300' : 
-                npc.type === 'boss' ? 'bg-yellow-500 border-yellow-300' :
-                'bg-green-500 border-green-300'
-              }`}
+              className={`absolute w-12 h-12 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:scale-110 bg-gradient-to-b ${getNpcColor(npc)} shadow-lg`}
               style={{
                 left: `${150 + index * 80}px`,
                 top: `${120 + index * 30}px`,
@@ -166,11 +162,12 @@ const GameCanvas = ({ gameState, updateGameState }) => {
               }}
               onClick={() => handleNpcInteraction(npc)}
             >
-              <div className="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-xs">
-                {npc.name.charAt(0)}
+              <div className="w-full h-full rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                {getNpcIcon(npc)}
               </div>
-              <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 text-xs text-white bg-black bg-opacity-70 px-2 py-1 rounded whitespace-nowrap">
-                {npc.name}
+              <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 text-xs text-white bg-black bg-opacity-80 px-2 py-1 rounded whitespace-nowrap border border-gray-500">
+                <div className="font-bold">{npc.name}</div>
+                <div className="text-yellow-400 text-xs">{npc.status}</div>
               </div>
             </div>
           ))}
