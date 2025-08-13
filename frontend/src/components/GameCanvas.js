@@ -1,0 +1,257 @@
+import React, { useState, useEffect } from 'react';
+import DialogSystem from './DialogSystem';
+import QuestSystem from './QuestSystem';
+import CombatSystem from './CombatSystem';
+import MobileControls from './MobileControls';
+import { gameData } from '../mock';
+import { Card } from './ui/card';
+import { Badge } from './ui/badge';
+import { Progress } from './ui/progress';
+
+const GameCanvas = ({ gameState, updateGameState }) => {
+  const [viewMode, setViewMode] = useState('exploration'); // exploration, dialogue, combat, quest
+  const [selectedNpc, setSelectedNpc] = useState(null);
+
+  const currentLocation = gameData.locations.find(loc => loc.id === gameState.currentLocation);
+  const locationNpcs = currentLocation?.npcs.map(npcId => 
+    gameData.npcs.find(npc => npc.id === npcId)
+  ) || [];
+
+  const handlePlayerMove = (direction) => {
+    const currentPos = gameState.player.position;
+    const newPos = { ...currentPos };
+    
+    switch(direction) {
+      case 'left':
+        newPos.x = Math.max(50, currentPos.x - 20);
+        break;
+      case 'right':
+        newPos.x = Math.min(350, currentPos.x + 20);
+        break;
+      case 'up':
+        newPos.y = Math.max(50, currentPos.y - 20);
+        break;
+      case 'down':
+        newPos.y = Math.min(250, currentPos.y + 20);
+        break;
+    }
+
+    updateGameState({
+      player: { ...gameState.player, position: newPos }
+    });
+  };
+
+  const handleNpcInteraction = (npc) => {
+    setSelectedNpc(npc);
+    setViewMode('dialogue');
+  };
+
+  const handleLocationChange = (locationId) => {
+    updateGameState({
+      currentLocation: locationId,
+      player: { ...gameState.player, position: { x: 100, y: 200 } }
+    });
+  };
+
+  const startCombat = (enemy) => {
+    setSelectedNpc(enemy);
+    setViewMode('combat');
+  };
+
+  if (viewMode === 'dialogue' && selectedNpc) {
+    return (
+      <DialogSystem
+        npc={selectedNpc}
+        player={gameState.player}
+        onClose={() => {
+          setViewMode('exploration');
+          setSelectedNpc(null);
+        }}
+        onCombat={() => setViewMode('combat')}
+        updateGameState={updateGameState}
+      />
+    );
+  }
+
+  if (viewMode === 'combat' && selectedNpc) {
+    return (
+      <CombatSystem
+        player={gameState.player}
+        enemy={selectedNpc}
+        onCombatEnd={(result) => {
+          setViewMode('exploration');
+          setSelectedNpc(null);
+          // Обновляем состояние игрока после боя
+          updateGameState({
+            player: { ...gameState.player, ...result.playerUpdates }
+          });
+        }}
+      />
+    );
+  }
+
+  if (viewMode === 'quest') {
+    return (
+      <QuestSystem
+        activeQuest={gameState.activeQuest}
+        allQuests={gameData.quests}
+        player={gameState.player}
+        onClose={() => setViewMode('exploration')}
+        updateGameState={updateGameState}
+      />
+    );
+  }
+
+  return (
+    <div className="relative h-screen bg-gradient-to-b from-gray-800 to-gray-900 overflow-hidden">
+      {/* Игровое поле */}
+      <div className="relative h-full">
+        {/* Фон локации */}
+        <div className="absolute inset-0 bg-gray-700 border-2 border-gray-600 rounded-lg m-2">
+          <div className="absolute top-4 left-4 text-xl font-bold text-white">
+            {currentLocation?.name}
+          </div>
+          
+          {/* Персонаж игрока */}
+          <div 
+            className="absolute w-12 h-12 bg-blue-500 rounded-full border-2 border-blue-300 transition-all duration-200 shadow-lg"
+            style={{
+              left: `${gameState.player.position.x}px`,
+              top: `${gameState.player.position.y}px`,
+              transform: 'translate(-50%, -50%)'
+            }}
+          >
+            <div className="w-full h-full rounded-full bg-gradient-to-b from-blue-400 to-blue-600 flex items-center justify-center text-white font-bold text-xs">
+              В
+            </div>
+          </div>
+
+          {/* NPCs */}
+          {locationNpcs.map((npc, index) => (
+            <div
+              key={npc.id}
+              className={`absolute w-10 h-10 rounded-full border-2 cursor-pointer transition-all duration-200 hover:scale-110 ${
+                npc.type === 'guard' ? 'bg-red-500 border-red-300' : 
+                npc.type === 'boss' ? 'bg-yellow-500 border-yellow-300' :
+                'bg-green-500 border-green-300'
+              }`}
+              style={{
+                left: `${150 + index * 80}px`,
+                top: `${120 + index * 30}px`,
+                transform: 'translate(-50%, -50%)'
+              }}
+              onClick={() => handleNpcInteraction(npc)}
+            >
+              <div className="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-xs">
+                {npc.name.charAt(0)}
+              </div>
+              <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 text-xs text-white bg-black bg-opacity-70 px-2 py-1 rounded whitespace-nowrap">
+                {npc.name}
+              </div>
+            </div>
+          ))}
+
+          {/* Интерактивные объекты */}
+          <div className="absolute bottom-10 left-10 w-8 h-8 bg-brown-600 border border-brown-400 rounded cursor-pointer hover:bg-brown-500 transition-colors" title="Кровать">
+          </div>
+          <div className="absolute bottom-10 right-10 w-6 h-8 bg-gray-400 border border-gray-300 rounded cursor-pointer hover:bg-gray-300 transition-colors" title="Раковина">
+          </div>
+        </div>
+      </div>
+
+      {/* UI элементы */}
+      <div className="absolute top-4 right-4 space-y-2">
+        <Card className="p-3 bg-black bg-opacity-70 text-white">
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>Здоровье:</span>
+              <span>{gameState.player.health}/100</span>
+            </div>
+            <Progress value={gameState.player.health} className="h-2" />
+            
+            <div className="flex justify-between text-sm">
+              <span>Энергия:</span>
+              <span>{gameState.player.energy}/100</span>
+            </div>
+            <Progress value={gameState.player.energy} className="h-2" />
+            
+            <div className="flex justify-between text-sm">
+              <span>Репутация:</span>
+              <span>{gameState.player.reputation}</span>
+            </div>
+            <Progress value={gameState.player.reputation} className="h-2" />
+          </div>
+        </Card>
+      </div>
+
+      {/* Кнопки переходов между локациями */}
+      <div className="absolute bottom-20 left-4 space-y-2">
+        <button
+          onClick={() => handleLocationChange('cell_block_a')}
+          className={`block px-3 py-2 rounded text-sm transition-colors ${
+            gameState.currentLocation === 'cell_block_a' 
+              ? 'bg-blue-600 text-white' 
+              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+          }`}
+        >
+          Корпус А
+        </button>
+        <button
+          onClick={() => handleLocationChange('canteen')}
+          className={`block px-3 py-2 rounded text-sm transition-colors ${
+            gameState.currentLocation === 'canteen'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+          }`}
+        >
+          Столовая
+        </button>
+        <button
+          onClick={() => handleLocationChange('yard')}
+          className={`block px-3 py-2 rounded text-sm transition-colors ${
+            gameState.currentLocation === 'yard'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+          }`}
+        >
+          Двор
+        </button>
+      </div>
+
+      {/* Кнопка квестов */}
+      <div className="absolute top-20 right-4">
+        <button
+          onClick={() => setViewMode('quest')}
+          className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg transition-colors font-bold relative"
+        >
+          Задания
+          {gameState.activeQuest && (
+            <Badge className="absolute -top-2 -right-2 bg-red-500">!</Badge>
+          )}
+        </button>
+      </div>
+
+      {/* Мобильные контролы */}
+      <MobileControls
+        onMove={handlePlayerMove}
+        onAction={() => {
+          // Проверяем близость к NPCs
+          const nearbyNpc = locationNpcs.find(npc => {
+            const npcPos = { x: 150, y: 120 }; // Примерная позиция
+            const playerPos = gameState.player.position;
+            const distance = Math.sqrt(
+              Math.pow(npcPos.x - playerPos.x, 2) + Math.pow(npcPos.y - playerPos.y, 2)
+            );
+            return distance < 50;
+          });
+          
+          if (nearbyNpc) {
+            handleNpcInteraction(nearbyNpc);
+          }
+        }}
+      />
+    </div>
+  );
+};
+
+export default GameCanvas;
