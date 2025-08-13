@@ -220,58 +220,39 @@ const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
         </Card>
       </div>
 
-      {/* Кнопки переходов между локациями */}
+      {/* Кнопки переходов между локациями текущего этапа */}
       <div className="absolute bottom-40 left-4 space-y-2 z-20">
-        <button
-          onClick={() => handleLocationChange('cell_block_a')}
-          className={`block px-3 py-2 rounded text-xs transition-colors ${
-            gameState.currentLocation === 'cell_block_a' 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
-          }`}
-        >
-          Корпус А
-        </button>
-        <button
-          onClick={() => handleLocationChange('canteen')}
-          className={`block px-3 py-2 rounded text-xs transition-colors ${
-            gameState.currentLocation === 'canteen'
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
-          }`}
-        >
-          Столовая
-        </button>
-        <button
-          onClick={() => handleLocationChange('yard')}
-          className={`block px-3 py-2 rounded text-xs transition-colors ${
-            gameState.currentLocation === 'yard'
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
-          }`}
-        >
-          Двор
-        </button>
-        <button
-          onClick={() => handleLocationChange('workshop')}
-          className={`block px-3 py-2 rounded text-xs transition-colors ${
-            gameState.currentLocation === 'workshop'
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
-          }`}
-        >
-          Цех
-        </button>
-        <button
-          onClick={() => handleLocationChange('medical')}
-          className={`block px-3 py-2 rounded text-xs transition-colors ${
-            gameState.currentLocation === 'medical'
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
-          }`}
-        >
-          Медчасть
-        </button>
+        {getStageLocations().map(location => (
+          <button
+            key={location.id}
+            onClick={() => handleLocationChange(location.id)}
+            className={`block px-3 py-1 rounded text-xs transition-colors ${
+              gameState.currentLocation === location.id
+                ? 'bg-blue-600 text-white' 
+                : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+            }`}
+          >
+            {location.name.length > 15 ? location.name.substring(0, 15) + '...' : location.name}
+          </button>
+        ))}
+        
+        {/* Кнопка перехода к следующему этапу */}
+        {gameState.currentStage === 'sizo' && (
+          <button
+            onClick={() => advanceStage('etap')}
+            className="block px-3 py-1 rounded text-xs bg-green-600 hover:bg-green-700 text-white mt-4 border border-green-500"
+          >
+            🚂 На этап
+          </button>
+        )}
+        {gameState.currentStage === 'etap' && (
+          <button
+            onClick={() => advanceStage('zone')}
+            className="block px-3 py-1 rounded text-xs bg-green-600 hover:bg-green-700 text-white mt-4 border border-green-500"
+          >
+            🏢 Прибыть на зону
+          </button>
+        )}
       </div>
 
       {/* Кнопка квестов */}
