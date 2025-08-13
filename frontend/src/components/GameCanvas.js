@@ -219,7 +219,7 @@ const GameCanvas = ({ gameState, updateGameState }) => {
       <div className="absolute bottom-40 left-4 space-y-2 z-20">
         <button
           onClick={() => handleLocationChange('cell_block_a')}
-          className={`block px-3 py-2 rounded text-sm transition-colors ${
+          className={`block px-3 py-2 rounded text-xs transition-colors ${
             gameState.currentLocation === 'cell_block_a' 
               ? 'bg-blue-600 text-white' 
               : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
@@ -229,7 +229,7 @@ const GameCanvas = ({ gameState, updateGameState }) => {
         </button>
         <button
           onClick={() => handleLocationChange('canteen')}
-          className={`block px-3 py-2 rounded text-sm transition-colors ${
+          className={`block px-3 py-2 rounded text-xs transition-colors ${
             gameState.currentLocation === 'canteen'
               ? 'bg-blue-600 text-white'
               : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
@@ -239,13 +239,33 @@ const GameCanvas = ({ gameState, updateGameState }) => {
         </button>
         <button
           onClick={() => handleLocationChange('yard')}
-          className={`block px-3 py-2 rounded text-sm transition-colors ${
+          className={`block px-3 py-2 rounded text-xs transition-colors ${
             gameState.currentLocation === 'yard'
               ? 'bg-blue-600 text-white'
               : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
           }`}
         >
           Двор
+        </button>
+        <button
+          onClick={() => handleLocationChange('workshop')}
+          className={`block px-3 py-2 rounded text-xs transition-colors ${
+            gameState.currentLocation === 'workshop'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+          }`}
+        >
+          Цех
+        </button>
+        <button
+          onClick={() => handleLocationChange('medical')}
+          className={`block px-3 py-2 rounded text-xs transition-colors ${
+            gameState.currentLocation === 'medical'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+          }`}
+        >
+          Медчасть
         </button>
       </div>
 
