@@ -64,7 +64,7 @@ const AudioSystem = ({ currentLocation, enabled }) => {
   if (!enabled) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50">
+    <div className="fixed bottom-4 left-4 z-30">
       <Card className="bg-black bg-opacity-80 text-white border-gray-600">
         <div className="p-3 space-y-2">
           {/* Текущий трек */}
