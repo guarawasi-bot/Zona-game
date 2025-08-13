@@ -9,7 +9,6 @@ import {
   Dimensions
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import * as Haptics from 'expo-haptics';
 import { gameData } from '../data/gameData';
 import GameCanvas from '../components/GameCanvas';
