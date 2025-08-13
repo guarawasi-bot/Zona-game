@@ -182,25 +182,35 @@ const GameCanvas = ({ gameState, updateGameState }) => {
 
       {/* UI элементы */}
       <div className="absolute top-4 right-4 space-y-2 z-20">
-        <Card className="p-3 bg-black bg-opacity-70 text-white">
+        <Card className="p-3 bg-black bg-opacity-80 text-white border border-gray-600">
           <div className="space-y-2">
-            <div className="flex justify-between text-sm">
+            <div className="text-center text-yellow-400 font-bold text-sm">
+              {gameState.player.status || 'новичок'}
+            </div>
+            
+            <div className="flex justify-between text-xs">
               <span>Здоровье:</span>
               <span>{gameState.player.health}/100</span>
             </div>
             <Progress value={gameState.player.health} className="h-2" />
             
-            <div className="flex justify-between text-sm">
+            <div className="flex justify-between text-xs">
               <span>Энергия:</span>
               <span>{gameState.player.energy}/100</span>
             </div>
             <Progress value={gameState.player.energy} className="h-2" />
             
-            <div className="flex justify-between text-sm">
-              <span>Репутация:</span>
-              <span>{gameState.player.reputation}</span>
+            <div className="flex justify-between text-xs">
+              <span>Уважение:</span>
+              <span>{gameState.player.respect || 25}</span>
             </div>
-            <Progress value={gameState.player.reputation} className="h-2" />
+            <Progress value={gameState.player.respect || 25} className="h-2" />
+            
+            <div className="flex justify-between text-xs">
+              <span>Авторитет:</span>
+              <span>{gameState.player.authority || 10}</span>
+            </div>
+            <Progress value={gameState.player.authority || 10} className="h-2" />
           </div>
         </Card>
       </div>
