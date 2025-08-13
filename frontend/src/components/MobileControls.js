@@ -7,7 +7,7 @@ const MobileControls = ({ onMove, onAction }) => {
   const controlButtonClass = "w-16 h-16 bg-gray-700 bg-opacity-80 hover:bg-gray-600 text-white rounded-full flex items-center justify-center transition-all duration-200 transform active:scale-95 touch-manipulation border-2 border-gray-500";
 
   return (
-    <div className="fixed bottom-4 right-4 z-40">
+    <div className="fixed bottom-4 right-4 z-50">
       {/* Кнопка действия */}
       <div className="absolute -top-20 left-8">
         <Button
