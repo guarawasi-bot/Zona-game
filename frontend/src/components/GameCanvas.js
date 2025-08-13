@@ -160,7 +160,7 @@ const GameCanvas = ({ gameState, updateGameState }) => {
       </div>
 
       {/* UI элементы */}
-      <div className="absolute top-4 right-4 space-y-2">
+      <div className="absolute top-4 right-4 space-y-2 z-20">
         <Card className="p-3 bg-black bg-opacity-70 text-white">
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
@@ -185,7 +185,7 @@ const GameCanvas = ({ gameState, updateGameState }) => {
       </div>
 
       {/* Кнопки переходов между локациями */}
-      <div className="absolute bottom-20 left-4 space-y-2">
+      <div className="absolute bottom-40 left-4 space-y-2 z-20">
         <button
           onClick={() => handleLocationChange('cell_block_a')}
           className={`block px-3 py-2 rounded text-sm transition-colors ${
@@ -219,7 +219,7 @@ const GameCanvas = ({ gameState, updateGameState }) => {
       </div>
 
       {/* Кнопка квестов */}
-      <div className="absolute top-20 right-4">
+      <div className="absolute top-20 right-4 z-20">
         <button
           onClick={() => setViewMode('quest')}
           className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg transition-colors font-bold relative"
