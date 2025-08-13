@@ -31,12 +31,10 @@ export default function Index() {
   });
 
   useEffect(() => {
-    // Принудительная горизонтальная ориентация
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
-    
-    return () => {
-      ScreenOrientation.unlockAsync();
-    };
+    // Форсируем горизонтальную ориентацию через CSS
+    if (typeof window !== 'undefined') {
+      document.body.style.transform = 'rotate(0deg)';
+    }
   }, []);
 
   const startGame = async () => {
