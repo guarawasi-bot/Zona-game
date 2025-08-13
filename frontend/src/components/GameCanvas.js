@@ -236,13 +236,13 @@ const GameCanvas = ({ gameState, updateGameState }) => {
         onMove={handlePlayerMove}
         onAction={() => {
           // Проверяем близость к NPCs
-          const nearbyNpc = locationNpcs.find(npc => {
-            const npcPos = { x: 150, y: 120 }; // Примерная позиция
+          const nearbyNpc = locationNpcs.find((npc, index) => {
+            const npcPos = { x: 150 + index * 80, y: 120 + index * 30 };
             const playerPos = gameState.player.position;
             const distance = Math.sqrt(
               Math.pow(npcPos.x - playerPos.x, 2) + Math.pow(npcPos.y - playerPos.y, 2)
             );
-            return distance < 50;
+            return distance < 60;
           });
           
           if (nearbyNpc) {
