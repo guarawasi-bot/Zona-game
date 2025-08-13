@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Player } from '../data/gameData';
 
 interface Props {
@@ -15,14 +14,14 @@ export default function PlayerStatsPanel({ player }: Props) {
   
   const getProgressColor = (value: number, max: number = 100) => {
     const percentage = (value / max) * 100;
-    if (percentage > 70) return ['#32CD32', '#228B22'];
-    if (percentage > 40) return ['#FFD700', '#FFA500'];
-    return ['#DC143C', '#B22222'];
+    if (percentage > 70) return '#32CD32';
+    if (percentage > 40) return '#FFD700';
+    return '#DC143C';
   };
 
   const ProgressBar = ({ value, max = 100, label }: { value: number, max?: number, label: string }) => {
     const percentage = Math.max(0, Math.min(100, (value / max) * 100));
-    const colors = getProgressColor(value, max);
+    const color = getProgressColor(value, max);
     
     return (
       <View style={styles.progressContainer}>
@@ -31,11 +30,11 @@ export default function PlayerStatsPanel({ player }: Props) {
           <Text style={styles.progressValue}>{value}/{max}</Text>
         </View>
         <View style={styles.progressBarBg}>
-          <LinearGradient
-            colors={colors}
-            style={[styles.progressBarFill, { width: `${percentage}%` }]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
+          <View
+            style={[
+              styles.progressBarFill, 
+              { width: `${percentage}%`, backgroundColor: color }
+            ]}
           />
         </View>
       </View>
@@ -44,10 +43,7 @@ export default function PlayerStatsPanel({ player }: Props) {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['rgba(0, 0, 0, 0.9)', 'rgba(0, 0, 0, 0.7)']}
-        style={styles.panel}
-      >
+      <View style={styles.panel}>
         {/* Статус игрока */}
         <View style={styles.statusContainer}>
           <Text style={styles.statusText}>{player.status || 'новичок'}</Text>
@@ -72,7 +68,7 @@ export default function PlayerStatsPanel({ player }: Props) {
             <Text style={styles.statValue}>{player.level}</Text>
           </View>
         </View>
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -85,6 +81,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   panel: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,

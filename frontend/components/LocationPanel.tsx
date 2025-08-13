@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Location } from '../data/gameData';
 import * as Haptics from 'expo-haptics';
 
@@ -27,21 +26,22 @@ export default function LocationPanel({
 }: Props) {
 
   const handleLocationPress = async (locationId: string) => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {}
     onLocationChange(locationId);
   };
 
   const handleAdvanceStage = async (newStage: 'sizo' | 'etap' | 'zone') => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    } catch (e) {}
     advanceStage(newStage);
   };
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['rgba(0, 0, 0, 0.9)', 'rgba(0, 0, 0, 0.7)']}
-        style={styles.panel}
-      >
+      <View style={styles.panel}>
         {/* Название текущей локации */}
         <View style={styles.currentLocationContainer}>
           <Text style={styles.currentLocationText}>
@@ -57,28 +57,21 @@ export default function LocationPanel({
           {stageLocations.map(location => (
             <Pressable
               key={location.id}
-              style={styles.locationButton}
+              style={[
+                styles.locationButton,
+                currentLocation?.id === location.id && styles.activeLocationButton
+              ]}
               onPress={() => handleLocationPress(location.id)}
-              android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
             >
-              <LinearGradient
-                colors={
-                  currentLocation?.id === location.id
-                    ? ['#1E90FF', '#4169E1']
-                    : ['#4A4A4A', '#666666']
+              <Text style={[
+                styles.locationButtonText,
+                currentLocation?.id === location.id && styles.activeLocationText
+              ]}>
+                {location.name.length > 20 
+                  ? location.name.substring(0, 20) + '...' 
+                  : location.name
                 }
-                style={styles.locationButtonGradient}
-              >
-                <Text style={[
-                  styles.locationButtonText,
-                  currentLocation?.id === location.id && styles.activeLocationText
-                ]}>
-                  {location.name.length > 20 
-                    ? location.name.substring(0, 20) + '...' 
-                    : location.name
-                  }
-                </Text>
-              </LinearGradient>
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -89,14 +82,8 @@ export default function LocationPanel({
             <Pressable
               style={styles.advanceButton}
               onPress={() => handleAdvanceStage('etap')}
-              android_ripple={{ color: '#90EE90' }}
             >
-              <LinearGradient
-                colors={['#228B22', '#32CD32']}
-                style={styles.advanceButtonGradient}
-              >
-                <Text style={styles.advanceButtonText}>🚂 На этап</Text>
-              </LinearGradient>
+              <Text style={styles.advanceButtonText}>🚂 На этап</Text>
             </Pressable>
           )}
           
@@ -104,18 +91,12 @@ export default function LocationPanel({
             <Pressable
               style={styles.advanceButton}
               onPress={() => handleAdvanceStage('zone')}
-              android_ripple={{ color: '#90EE90' }}
             >
-              <LinearGradient
-                colors={['#228B22', '#32CD32']}
-                style={styles.advanceButtonGradient}
-              >
-                <Text style={styles.advanceButtonText}>🏢 На зону</Text>
-              </LinearGradient>
+              <Text style={styles.advanceButtonText}>🏢 На зону</Text>
             </Pressable>
           )}
         </View>
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -128,6 +109,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   panel: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -152,13 +134,14 @@ const styles = StyleSheet.create({
   },
   locationButton: {
     marginVertical: 2,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  locationButtonGradient: {
     paddingHorizontal: 12,
     paddingVertical: 8,
+    backgroundColor: '#4A4A4A',
+    borderRadius: 8,
     alignItems: 'center',
+  },
+  activeLocationButton: {
+    backgroundColor: '#1E90FF',
   },
   locationButtonText: {
     color: '#CCCCCC',
@@ -176,12 +159,10 @@ const styles = StyleSheet.create({
     borderTopColor: '#666666',
   },
   advanceButton: {
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  advanceButtonGradient: {
+    backgroundColor: '#228B22',
     paddingHorizontal: 12,
     paddingVertical: 10,
+    borderRadius: 8,
     alignItems: 'center',
   },
   advanceButtonText: {
