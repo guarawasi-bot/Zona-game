@@ -13,9 +13,9 @@ const GameCanvas = ({ gameState, updateGameState }) => {
   const [selectedNpc, setSelectedNpc] = useState(null);
 
   const currentLocation = gameData.locations.find(loc => loc.id === gameState.currentLocation);
-  const locationNpcs = currentLocation?.npcs.map(npcId => 
+  const locationNpcs = currentLocation && currentLocation.npcs ? currentLocation.npcs.map(npcId => 
     gameData.npcs.find(npc => npc.id === npcId)
-  ) || [];
+  ).filter(Boolean) : [];
 
   const handlePlayerMove = (direction) => {
     const currentPos = gameState.player.position;
