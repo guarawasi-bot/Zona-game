@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   StatusBar,
-  ImageBackground,
-  Dimensions
+  Dimensions,
+  Alert
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { gameData } from '../data/gameData';
 import GameCanvas from '../components/GameCanvas';
@@ -30,15 +29,13 @@ export default function Index() {
     storyIntroShown: false
   });
 
-  useEffect(() => {
-    // Форсируем горизонтальную ориентацию через CSS
-    if (typeof window !== 'undefined') {
-      document.body.style.transform = 'rotate(0deg)';
-    }
-  }, []);
-
   const startGame = async () => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {
+      // Haptics may not be available on web
+    }
+    
     setGameState(prev => ({
       ...prev,
       gameStarted: true,
@@ -79,51 +76,36 @@ export default function Index() {
     return (
       <View style={styles.container}>
         <StatusBar hidden />
-        <LinearGradient
-          colors={['#1a1a1a', '#8B0000', '#1a1a1a']}
-          style={styles.gradientBackground}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          <View style={styles.menuContainer}>
-            <View style={styles.titleSection}>
-              <Text style={styles.mainTitle}>ЗОНА</Text>
-              <Text style={styles.subtitle}>Русская Тюрьма</Text>
-              <Text style={styles.description}>
-                Аркадная игра про выживание от СИЗО до зоны
-              </Text>
-            </View>
-
-            {!gameState.storyIntroShown && (
-              <View style={styles.storyContainer}>
-                <Text style={styles.storyText}>
-                  {gameData.story.introduction}
-                </Text>
-              </View>
-            )}
-
-            <View style={styles.buttonContainer}>
-              <Pressable
-                style={styles.startButton}
-                onPress={startGame}
-                android_ripple={{ color: '#FF6B6B' }}
-              >
-                <LinearGradient
-                  colors={['#8B0000', '#B22222', '#DC143C']}
-                  style={styles.buttonGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                >
-                  <Text style={styles.startButtonText}>Начать отсидку</Text>
-                </LinearGradient>
-              </Pressable>
-              
-              <Text style={styles.warning}>
-                Игра содержит тюремный сленг и реалистичные ситуации
-              </Text>
-            </View>
+        <View style={styles.menuContainer}>
+          <View style={styles.titleSection}>
+            <Text style={styles.mainTitle}>ЗОНА</Text>
+            <Text style={styles.subtitle}>Русская Тюрьма</Text>
+            <Text style={styles.description}>
+              Аркадная игра про выживание от СИЗО до зоны
+            </Text>
           </View>
-        </LinearGradient>
+
+          {!gameState.storyIntroShown && (
+            <View style={styles.storyContainer}>
+              <Text style={styles.storyText}>
+                {gameData.story.introduction}
+              </Text>
+            </View>
+          )}
+
+          <View style={styles.buttonContainer}>
+            <Pressable
+              style={styles.startButton}
+              onPress={startGame}
+            >
+              <Text style={styles.startButtonText}>Начать отсидку</Text>
+            </Pressable>
+            
+            <Text style={styles.warning}>
+              Игра содержит тюремный сленг и реалистичные ситуации
+            </Text>
+          </View>
+        </View>
       </View>
     );
   }
@@ -145,11 +127,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#1a1a1a',
   },
-  gradientBackground: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   menuContainer: {
     flex: 1,
     justifyContent: 'space-between',
@@ -157,28 +134,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
     paddingVertical: 60,
     maxWidth: width * 0.8,
+    alignSelf: 'center',
   },
   titleSection: {
     alignItems: 'center',
     marginTop: 20,
   },
   mainTitle: {
-    fontSize: 64,
+    fontSize: Math.min(width * 0.1, 64),
     fontWeight: 'bold',
-    color: '#FFFFFF',
-    textShadowColor: '#8B0000',
+    color: '#DC143C',
+    textAlign: 'center',
+    marginBottom: 8,
+    textShadowColor: 'rgba(220, 20, 60, 0.5)',
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 10,
-    marginBottom: 8,
   },
   subtitle: {
-    fontSize: 28,
+    fontSize: Math.min(width * 0.05, 28),
     color: '#CCCCCC',
     fontWeight: '600',
     marginBottom: 16,
+    textAlign: 'center',
   },
   description: {
-    fontSize: 18,
+    fontSize: Math.min(width * 0.03, 18),
     color: '#999999',
     textAlign: 'center',
     lineHeight: 24,
@@ -204,29 +184,21 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   startButton: {
-    borderRadius: 12,
-    overflow: 'hidden',
-    elevation: 8,
-    shadowColor: '#8B0000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    marginBottom: 16,
-  },
-  buttonGradient: {
+    backgroundColor: '#8B0000',
     paddingHorizontal: 40,
     paddingVertical: 16,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 250,
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: '#DC143C',
   },
   startButtonText: {
     color: '#FFFFFF',
     fontSize: 24,
     fontWeight: 'bold',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
   },
   warning: {
     fontSize: 12,

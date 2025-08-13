@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,6 @@ import {
   StatusBar,
   Alert
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { gameData } from '../data/gameData';
 import DialogSystem from './DialogSystem';
@@ -37,7 +36,9 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
     currentLocation.npcs.map(npcId => gameData.npcs.find(npc => npc.id === npcId)).filter(Boolean) : [];
 
   const handlePlayerMove = async (direction: 'up' | 'down' | 'left' | 'right') => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (e) {}
     
     const currentPos = gameState.player.position;
     const newPos = { ...currentPos };
@@ -64,7 +65,10 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
   };
 
   const handleNpcInteraction = async (npc: any) => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {}
+    
     setSelectedNpc(npc);
     
     // 20% шанс рассказать шутку
@@ -91,7 +95,10 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
   };
 
   const handleLocationChange = async (locationId: string) => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {}
+    
     updateGameState({
       currentLocation: locationId,
       player: { ...gameState.player, position: { x: 100, y: height / 2 } }
@@ -99,7 +106,9 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
   };
 
   const handleActionPress = async () => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    } catch (e) {}
     
     // Проверяем близость к NPCs
     const nearbyNpc = locationNpcs.find((npc: any, index: number) => {
@@ -120,13 +129,13 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
 
   const getNpcColor = (npc: any) => {
     switch(npc.status) {
-      case 'вор в законе': return ['#FFD700', '#FFA500'];
-      case 'пахан': return ['#8B00FF', '#9932CC'];
-      case 'блатной': return ['#1E90FF', '#4169E1'];
-      case 'мужик': return ['#32CD32', '#228B22'];
-      case 'мусор': return ['#DC143C', '#B22222'];
-      case 'опущенный': return ['#808080', '#696969'];
-      default: return ['#666666', '#444444'];
+      case 'вор в законе': return '#FFD700';
+      case 'пахан': return '#8B00FF';
+      case 'блатной': return '#1E90FF';
+      case 'мужик': return '#32CD32';
+      case 'мусор': return '#DC143C';
+      case 'опущенный': return '#808080';
+      default: return '#666666';
     }
   };
 
@@ -190,10 +199,7 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
       <StatusBar hidden />
       
       {/* Фон игрового поля */}
-      <LinearGradient
-        colors={['#2C2C2C', '#1a1a1a', '#0f0f0f']}
-        style={styles.gameField}
-      >
+      <View style={styles.gameField}>
         {/* Персонаж игрока */}
         <View 
           style={[
@@ -204,45 +210,34 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
             }
           ]}
         >
-          <LinearGradient
-            colors={['#1E90FF', '#4169E1']}
-            style={styles.playerCircle}
-          >
+          <View style={styles.playerCircle}>
             <Text style={styles.playerText}>В</Text>
-          </LinearGradient>
+          </View>
         </View>
 
         {/* NPCs */}
-        {locationNpcs.map((npc: any, index: number) => {
-          const npcColors = getNpcColor(npc);
-          return (
-            <Pressable
-              key={npc.id}
-              style={[
-                styles.npc,
-                {
-                  left: 200 + index * 100,
-                  top: height / 2 - 30,
-                }
-              ]}
-              onPress={() => handleNpcInteraction(npc)}
-              android_ripple={{ color: 'rgba(255, 255, 255, 0.3)' }}
-            >
-              <LinearGradient
-                colors={npcColors}
-                style={styles.npcCircle}
-              >
-                <Text style={styles.npcIcon}>{getNpcIcon(npc)}</Text>
-              </LinearGradient>
-              
-              {/* Подпись NPC */}
-              <View style={styles.npcLabel}>
-                <Text style={styles.npcName}>{npc.name}</Text>
-                <Text style={styles.npcStatus}>{npc.status}</Text>
-              </View>
-            </Pressable>
-          );
-        })}
+        {locationNpcs.map((npc: any, index: number) => (
+          <Pressable
+            key={npc.id}
+            style={[
+              styles.npc,
+              {
+                left: 200 + index * 100,
+                top: height / 2 - 30,
+                backgroundColor: getNpcColor(npc),
+              }
+            ]}
+            onPress={() => handleNpcInteraction(npc)}
+          >
+            <Text style={styles.npcIcon}>{getNpcIcon(npc)}</Text>
+            
+            {/* Подпись NPC */}
+            <View style={styles.npcLabel}>
+              <Text style={styles.npcName}>{npc.name}</Text>
+              <Text style={styles.npcStatus}>{npc.status}</Text>
+            </View>
+          </Pressable>
+        ))}
 
         {/* Интерактивные объекты */}
         <View style={[styles.interactiveObject, { bottom: 60, left: 60 }]}>
@@ -251,20 +246,17 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
         <View style={[styles.interactiveObject, { bottom: 60, right: 60 }]}>
           <Text style={styles.objectText}>🚿</Text>
         </View>
-      </LinearGradient>
+      </View>
 
       {/* Индикатор текущего этапа */}
       <View style={styles.stageIndicator}>
-        <LinearGradient
-          colors={['rgba(0, 0, 0, 0.9)', 'rgba(0, 0, 0, 0.7)']}
-          style={styles.stageIndicatorBg}
-        >
+        <View style={styles.stageIndicatorBg}>
           <Text style={styles.stageText}>
             {gameState.currentStage === 'sizo' && '📋 СИЗО'}
             {gameState.currentStage === 'etap' && '🚂 ЭТАП'}
             {gameState.currentStage === 'zone' && '🏢 ЗОНА'}
           </Text>
-        </LinearGradient>
+        </View>
       </View>
 
       {/* Панель локации */}
@@ -283,19 +275,15 @@ export default function GameCanvas({ gameState, updateGameState, advanceStage }:
       <Pressable
         style={styles.questButton}
         onPress={() => setViewMode('quest')}
-        android_ripple={{ color: '#FFD700' }}
       >
-        <LinearGradient
-          colors={['#B8860B', '#DAA520']}
-          style={styles.questButtonBg}
-        >
+        <View style={styles.questButtonBg}>
           <Text style={styles.questButtonText}>Задания</Text>
           {gameState.activeQuest && (
             <View style={styles.questBadge}>
               <Text style={styles.questBadgeText}>!</Text>
             </View>
           )}
-        </LinearGradient>
+        </View>
       </Pressable>
 
       {/* Мобильные контролы */}
@@ -314,6 +302,7 @@ const styles = StyleSheet.create({
   },
   gameField: {
     flex: 1,
+    backgroundColor: '#2C2C2C',
     position: 'relative',
   },
   player: {
@@ -326,13 +315,11 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
+    backgroundColor: '#1E90FF',
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 5,
-    shadowColor: '#1E90FF',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.8,
-    shadowRadius: 5,
+    borderWidth: 2,
+    borderColor: '#87CEEB',
   },
   playerText: {
     color: '#FFFFFF',
@@ -343,15 +330,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 60,
     height: 60,
-    alignItems: 'center',
-  },
-  npcCircle: {
-    width: 60,
-    height: 60,
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 3,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
   npcIcon: {
     fontSize: 24,
@@ -398,6 +381,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   stageIndicatorBg: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
@@ -418,10 +402,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   questButtonBg: {
+    backgroundColor: '#B8860B',
     paddingHorizontal: 16,
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 8,
   },
   questButtonText: {
     color: '#FFFFFF',
