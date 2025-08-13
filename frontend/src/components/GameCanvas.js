@@ -107,6 +107,18 @@ const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
     setViewMode('combat');
   };
 
+  if (viewMode === 'joke' && selectedNpc) {
+    return (
+      <PrisonJokes
+        npc={selectedNpc}
+        onClose={() => {
+          setViewMode('dialogue');
+        }}
+        onHumorBoost={handleJokeBoost}
+      />
+    );
+  }
+
   if (viewMode === 'dialogue' && selectedNpc) {
     return (
       <DialogSystem
