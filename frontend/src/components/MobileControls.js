@@ -63,7 +63,7 @@ const MobileControls = ({ onMove, onAction }) => {
       </div>
 
       {/* Подсказки для мобильного */}
-      <div className="absolute -left-32 top-8 text-xs text-gray-300 space-y-1">
+      <div className="absolute -left-32 top-8 text-xs text-gray-300 space-y-1 z-10">
         <div>🕹️ Перемещение</div>
         <div>✋ Взаимодействие</div>
         <div>💬 Диалоги</div>
