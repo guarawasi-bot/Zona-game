@@ -1,50 +1,93 @@
-# Welcome to your Expo app 👋
+# 🏢 ЗОНА - Русская Тюрьма 
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> Аркадная мобильная игра про выживание в российской пенитенциарной системе
 
-## Get started
+![Статус](https://img.shields.io/badge/статус-готова%20к%20сборке-green)
+![Платформа](https://img.shields.io/badge/платформа-Android-brightgreen)
+![Ориентация](https://img.shields.io/badge/ориентация-горизонтальная-blue)
+![Рейтинг](https://img.shields.io/badge/возрастной%20рейтинг-18%2B-red)
 
-1. Install dependencies
+## 🎯 Описание игры
 
-   ```bash
-   npm install
-   ```
+**"ЗОНА - Русская Тюрьма"** - это увлекательная мобильная игра, где игрок проходит путь от следственного изолятора до колонии строгого режима. Игра включает в себя:
 
-2. Start the app
+### 🎮 Основные механики:
+- ⚡ **Интерактивная система диалогов** с выбором ответов
+- 🥊 **Пошаговая боевая система** с различными приёмами
+- 📋 **Система квестов** для продвижения по сюжету
+- 🏆 **Тюремная иерархия** - от новичка до авторитета
+- 🎭 **Аутентичные персонажи** с уникальными историями
+- 📱 **Мобильные контролы** оптимизированные для касаний
 
-   ```bash
-   npx expo start
-   ```
+### 🗺️ Этапы игры:
+1. **📋 СИЗО** - Следственный изолятор
+2. **🚂 ЭТАП** - Дорога на зону
+3. **🏢 ЗОНА** - Колония строгого режима
 
-In the output, you'll find options to open the app in a
+## 🕹️ Управление
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Мобильные контролы:
+- **Крестовина** - передвижение персонажа
+- **Кнопка действия** - взаимодействие с NPCs и объектами  
+- **Тапы по экрану** - навигация по интерфейсам
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 👥 Персонажи
 
-## Get a fresh project
+### Основные NPC:
 
-When you're ready, run:
+| Персонаж | Статус | Описание |
+|----------|--------|----------|
+| **Серёга 'Батон'** | Мужик | Сокамерник-наставник в СИЗО |
+| **Старшина Петров** | Мусор | Охранник следственного изолятора |
+| **Коля 'Мордовский'** | Авторитет | Опытный заключённый на этапе |
+| **Володя 'Бульдог'** | Пахан | Главарь на зоне |
+| **Семён 'Семёныч'** | Вор в законе | Хранитель тюремных понятий |
 
+## 🔧 Установка и запуск
+
+### Для разработки:
 ```bash
-npm run reset-project
+yarn install
+expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Для создания APK:
+```bash
+# Установка EAS CLI
+npm install -g eas-cli
 
-## Learn more
+# Сборка APK
+eas build --platform android --profile preview
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## 📂 Структура проекта
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+frontend/
+├── 📁 app/
+│   └── 📄 index.tsx          # Главный экран
+├── 📁 components/
+│   ├── 📄 GameCanvas.tsx     # Игровая логика
+│   ├── 📄 DialogSystem.tsx   # Система диалогов
+│   ├── 📄 CombatSystem.tsx   # Боевая система
+│   ├── 📄 QuestSystem.tsx    # Система квестов
+│   └── 📄 MobileControls.tsx # Мобильное управление
+├── 📁 data/
+│   └── 📄 gameData.ts        # Все игровые данные
+├── 📄 app.json               # Конфигурация Expo
+├── 📄 package.json           # Зависимости
+└── 📄 eas.json               # Конфигурация сборки
+```
 
-## Join the community
+## ⚖️ Правовая информация
 
-Join our community of developers creating universal apps.
+### Возрастные ограничения: 18+
+- Игра содержит тюремный сленг и жаргон
+- Реалистичные ситуации тюремной жизни
+- Не пропагандирует криминальный образ жизни
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+### 🎉 Добро пожаловать в суровый мир русской зоны! 
+
+*Помните: в тюрьме главное - выжить и сохранить достоинство. Удачи, новичок!* 🏢⚡
