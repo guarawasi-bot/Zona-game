@@ -62,6 +62,16 @@ const AudioSystem = ({ currentLocation, enabled }) => {
     }
   };
 
+  // Скрытый аудио элемент для будущей интеграции
+  const renderAudioElement = () => (
+    <audio
+      ref={audioRef}
+      preload="none"
+      volume={volume}
+      style={{ display: 'none' }}
+    />
+  );
+
   // Не показываем аудиосистему если музыка не должна играть в этой локации
   if (!shouldPlayMusic) return null;
 
