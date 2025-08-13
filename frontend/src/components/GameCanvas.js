@@ -17,6 +17,30 @@ const GameCanvas = ({ gameState, updateGameState }) => {
     gameData.npcs.find(npc => npc.id === npcId)
   ).filter(Boolean) : [];
 
+  const getNpcColor = (npc) => {
+    switch(npc.status) {
+      case 'вор в законе': return 'from-yellow-500 to-yellow-700 border-yellow-300'; // Золотой
+      case 'пахан': return 'from-purple-500 to-purple-700 border-purple-300'; // Фиолетовый
+      case 'блатной': return 'from-blue-500 to-blue-700 border-blue-300'; // Синий
+      case 'мужик': return 'from-green-500 to-green-700 border-green-300'; // Зеленый
+      case 'охранник': return 'from-red-600 to-red-800 border-red-400'; // Красный
+      case 'опущенный': return 'from-gray-400 to-gray-600 border-gray-300'; // Серый
+      default: return 'from-gray-500 to-gray-700 border-gray-300';
+    }
+  };
+
+  const getNpcIcon = (npc) => {
+    switch(npc.status) {
+      case 'вор в законе': return '👑';
+      case 'пахан': return '💀';
+      case 'блатной': return '💰';
+      case 'мужик': return '👤';
+      case 'охранник': return '🛡️';
+      case 'опущенный': return '😔';
+      default: return '❓';
+    }
+  };
+
   const handlePlayerMove = (direction) => {
     const currentPos = gameState.player.position;
     const newPos = { ...currentPos };
