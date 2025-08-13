@@ -8,14 +8,19 @@ import { Card } from './ui/card';
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 
-const GameCanvas = ({ gameState, updateGameState }) => {
+const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
   const [viewMode, setViewMode] = useState('exploration'); // exploration, dialogue, combat, quest
   const [selectedNpc, setSelectedNpc] = useState(null);
 
   const currentLocation = gameData.locations.find(loc => loc.id === gameState.currentLocation);
+  const currentStageLocations = gameData.locations.filter(loc => loc.stage === gameState.currentStage);
   const locationNpcs = currentLocation && currentLocation.npcs ? currentLocation.npcs.map(npcId => 
     gameData.npcs.find(npc => npc.id === npcId)
   ).filter(Boolean) : [];
+
+  const getStageLocations = () => {
+    return gameData.locations.filter(loc => loc.stage === gameState.currentStage);
+  };
 
   const getNpcColor = (npc) => {
     switch(npc.status) {
