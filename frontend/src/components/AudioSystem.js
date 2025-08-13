@@ -10,58 +10,134 @@ const AudioSystem = ({ currentLocation, enabled }) => {
   const [volume, setVolume] = useState(gameSettings.audio.volume);
   const audioRef = useRef(null);
 
-  // Симуляция воспроизведения шансона (в реальной версии будут настоящие треки)
-  const shansonTracks = [
-    { id: 1, title: "Владимирский централ", artist: "Михаил Круг" },
-    { id: 2, title: "Мурка", artist: "Народная" },
-    { id: 3, title: "Гоп-стоп", artist: "Александр Розенбаум" },
-    { id: 4, title: "Этап на север", artist: "Михаил Круг" },
-    { id: 5, title: "Кольщик", artist: "Катя Огонёк" }
-  ];
+  // Проверяем, должна ли играть музыка в текущей локации
+  const currentLocationData = gameData.locations.find(loc => loc.id === currentLocation);
+  const shouldPlayMusic = currentLocationData?.music_enabled && enabled;
+
+  // Треки для текущей локации
+  const locationTracks = currentLocationData?.music_tracks || [];
+  const availableTracks = gameData.shansonTracks.filter(track => 
+    locationTracks.includes(track.id)
+  );
 
   useEffect(() => {
-    if (enabled && gameSettings.audio.shanson_enabled) {
-      playRandomTrack();
+    if (shouldPlayMusic && availableTracks.length > 0) {
+      playLocationTrack();
+    } else {
+      stopMusic();
     }
-  }, [enabled, currentLocation]);
+  }, [currentLocation, enabled]);
 
-  const playRandomTrack = () => {
-    if (gameSettings.audio.random_tracks) {
-      const randomTrack = shansonTracks[Math.floor(Math.random() * shansonTracks.length)];
+  const playLocationTrack = () => {
+    if (availableTracks.length > 0) {
+      const randomTrack = availableTracks[Math.floor(Math.random() * availableTracks.length)];
       setCurrentTrack(randomTrack);
       setIsPlaying(true);
       
       // Симулируем воспроизведение трека
       setTimeout(() => {
-        if (gameSettings.audio.random_tracks) {
-          playRandomTrack();
+        if (shouldPlayMusic && gameSettings.audio.location_based) {
+          playLocationTrack();
         }
-      }, 180000); // 3 минуты на трек
+      }, 120000); // 2 минуты на трек
     }
+  };
+
+  const stopMusic = () => {
+    setIsPlaying(false);
+    setCurrentTrack(null);
   };
 
   const togglePlayback = () => {
     if (isPlaying) {
-      setIsPlaying(false);
-    } else {
-      playRandomTrack();
+      stopMusic();
+    } else if (shouldPlayMusic) {
+      playLocationTrack();
     }
   };
 
   const skipTrack = () => {
-    if (isPlaying) {
-      playRandomTrack();
+    if (isPlaying && availableTracks.length > 1) {
+      playLocationTrack();
     }
   };
 
-  const adjustVolume = (newVolume) => {
-    setVolume(newVolume);
-    if (audioRef.current) {
-      audioRef.current.volume = newVolume;
-    }
-  };
+  // Не показываем аудиосистему если музыка не должна играть в этой локации
+  if (!shouldPlayMusic) return null;
 
-  if (!enabled) return null;
+  return (
+    <div className="fixed bottom-4 left-4 z-30">
+      <Card className="bg-black bg-opacity-90 text-white border-gray-600 border-2">
+        <div className="p-3 space-y-2">
+          {/* Индикатор локации */}
+          <div className="text-center">
+            <div className="text-xs text-gray-400">
+              🎵 Музыка в локации
+            </div>
+            <div className="text-xs font-bold text-yellow-400">
+              {currentLocationData?.name}
+            </div>
+          </div>
+
+          {/* Текущий трек */}
+          {currentTrack && (
+            <div className="text-center">
+              <div className="text-sm font-bold text-yellow-400">
+                {currentTrack.title}
+              </div>
+              <div className="text-xs text-gray-300">
+                {currentTrack.artist}
+              </div>
+            </div>
+          )}
+
+          {/* Контролы */}
+          <div className="flex items-center space-x-2">
+            <Button
+              onClick={togglePlayback}
+              size="sm"
+              variant="outline"
+              className="p-2 bg-gray-700 hover:bg-gray-600 border-gray-500"
+            >
+              {isPlaying ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </Button>
+
+            <Button
+              onClick={skipTrack}
+              size="sm"
+              variant="outline"
+              className="p-2 bg-gray-700 hover:bg-gray-600 border-gray-500"
+              disabled={!isPlaying || availableTracks.length <= 1}
+            >
+              <SkipForward size={16} />
+            </Button>
+
+            {/* Регулятор громкости */}
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.1"
+              value={volume}
+              onChange={(e) => setVolume(parseFloat(e.target.value))}
+              className="w-16 accent-yellow-500"
+            />
+          </div>
+
+          {/* Индикатор воспроизведения */}
+          {isPlaying && (
+            <div className="flex items-center justify-center space-x-1">
+              <div className="w-1 h-3 bg-yellow-500 animate-pulse"></div>
+              <div className="w-1 h-4 bg-yellow-500 animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+              <div className="w-1 h-2 bg-yellow-500 animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+              <div className="w-1 h-5 bg-yellow-500 animate-pulse" style={{ animationDelay: '0.6s' }}></div>
+            </div>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+};
 
   return (
     <div className="fixed bottom-4 left-4 z-30">
