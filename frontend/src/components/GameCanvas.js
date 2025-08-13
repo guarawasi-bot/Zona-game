@@ -11,7 +11,7 @@ import { Progress } from './ui/progress';
 import { toast } from '../hooks/use-toast';
 
 const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
-  const [viewMode, setViewMode] = useState('exploration'); // exploration, dialogue, combat, quest
+  const [viewMode, setViewMode] = useState('exploration'); // exploration, dialogue, combat, quest, joke
   const [selectedNpc, setSelectedNpc] = useState(null);
 
   const currentLocation = gameData.locations.find(loc => loc.id === gameState.currentLocation);
@@ -22,6 +22,18 @@ const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
 
   const getStageLocations = () => {
     return gameData.locations.filter(loc => loc.stage === gameState.currentStage);
+  };
+
+  const handleJokeBoost = (humorBoost, message) => {
+    const newEnergy = Math.min(100, gameState.player.energy + humorBoost);
+    updateGameState({
+      player: { ...gameState.player, energy: newEnergy }
+    });
+    
+    toast({
+      title: message,
+      description: `Энергия: ${humorBoost > 0 ? '+' : ''}${humorBoost}`,
+    });
   };
 
   const getNpcColor = (npc) => {
