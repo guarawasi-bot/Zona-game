@@ -86,7 +86,13 @@ const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
 
   const handleNpcInteraction = (npc) => {
     setSelectedNpc(npc);
-    setViewMode('dialogue');
+    
+    // Случайный шанс рассказать шутку (20%)
+    if (Math.random() < 0.2 && npc.humor && npc.humor.length > 0) {
+      setViewMode('joke');
+    } else {
+      setViewMode('dialogue');
+    }
   };
 
   const handleLocationChange = (locationId) => {
