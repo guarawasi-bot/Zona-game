@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { gameData, Quest, Player } from '../data/gameData';
 import * as Haptics from 'expo-haptics';
@@ -24,7 +23,9 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
 
   const handleQuestStart = async (quest: Quest) => {
     if (quest.status === 'available') {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      try {
+        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } catch (e) {}
       
       updateGameState({
         activeQuest: quest
@@ -37,13 +38,13 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
   const getQuestStatusColor = (status: string) => {
     switch(status) {
       case 'active': 
-        return ['#1E90FF', '#4169E1'];
+        return '#1E90FF';
       case 'completed': 
-        return ['#32CD32', '#228B22'];
+        return '#32CD32';
       case 'available': 
-        return ['#FFD700', '#FFA500'];
+        return '#FFD700';
       default: 
-        return ['#666666', '#4A4A4A'];
+        return '#666666';
     }
   };
 
@@ -56,25 +57,13 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
     }
   };
 
-  const getQuestStatusIcon = (status: string) => {
-    switch(status) {
-      case 'active': return 'play-circle';
-      case 'completed': return 'checkmark-circle';
-      case 'available': return 'radio-button-off';
-      default: return 'lock-closed';
-    }
-  };
-
   const ProgressBar = ({ current, total }: { current: number, total: number }) => {
     const percentage = Math.max(0, Math.min(100, (current / total) * 100));
     
     return (
       <View style={styles.progressContainer}>
         <View style={styles.progressBg}>
-          <LinearGradient
-            colors={['#32CD32', '#228B22']}
-            style={[styles.progressFill, { width: `${percentage}%` }]}
-          />
+          <View style={[styles.progressFill, { width: `${percentage}%` }]} />
         </View>
         <Text style={styles.progressText}>{current}/{total}</Text>
       </View>
@@ -83,19 +72,12 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['#2C2C2C', '#1a1a1a', '#0f0f0f']}
-        style={styles.background}
-      >
+      <View style={styles.background}>
         {/* Заголовок */}
         <View style={styles.header}>
           <Text style={styles.title}>📋 Задания</Text>
-          <Pressable
-            style={styles.closeButton}
-            onPress={onClose}
-            android_ripple={{ color: 'rgba(255, 255, 255, 0.3)' }}
-          >
-            <Ionicons name="close" size={24} color="#FFFFFF" />
+          <Pressable style={styles.closeButton} onPress={onClose}>
+            <Text style={styles.closeButtonText}>✕</Text>
           </Pressable>
         </View>
 
@@ -113,79 +95,50 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
                   key={quest.id}
                   style={[
                     styles.questItem,
-                    selectedQuest?.id === quest.id && styles.selectedQuest
+                    selectedQuest?.id === quest.id && styles.selectedQuest,
+                    { backgroundColor: 'rgba(0, 0, 0, 0.8)' }
                   ]}
                   onPress={() => setSelectedQuest(quest)}
-                  android_ripple={{ color: 'rgba(255, 255, 255, 0.1)' }}
                 >
-                  <LinearGradient
-                    colors={['rgba(0, 0, 0, 0.8)', 'rgba(0, 0, 0, 0.6)']}
-                    style={styles.questItemBackground}
-                  >
-                    <View style={styles.questHeader}>
-                      <Text style={styles.questTitle}>{quest.title}</Text>
-                      <View style={styles.questStatusContainer}>
-                        <LinearGradient
-                          colors={getQuestStatusColor(quest.status)}
-                          style={styles.questStatusBadge}
-                        >
-                          <Ionicons 
-                            name={getQuestStatusIcon(quest.status) as any} 
-                            size={12} 
-                            color="#FFFFFF" 
-                          />
-                          <Text style={styles.questStatusText}>
-                            {getQuestStatusText(quest.status)}
-                          </Text>
-                        </LinearGradient>
-                      </View>
+                  <View style={styles.questHeader}>
+                    <Text style={styles.questTitle}>{quest.title}</Text>
+                    <View style={[
+                      styles.questStatusBadge,
+                      { backgroundColor: getQuestStatusColor(quest.status) }
+                    ]}>
+                      <Text style={styles.questStatusText}>
+                        {getQuestStatusText(quest.status)}
+                      </Text>
                     </View>
-                    
-                    <Text style={styles.questDescription}>{quest.description}</Text>
-                    
-                    {/* Прогресс квеста */}
-                    {quest.status === 'active' && (
-                      <ProgressBar current={1} total={quest.objectives.length} />
-                    )}
+                  </View>
+                  
+                  <Text style={styles.questDescription}>{quest.description}</Text>
+                  
+                  {quest.status === 'active' && (
+                    <ProgressBar current={1} total={quest.objectives.length} />
+                  )}
 
-                    {/* Награды */}
-                    <View style={styles.rewardsContainer}>
-                      {quest.reward.experience && (
-                        <View style={styles.rewardItem}>
-                          <Ionicons name="star" size={12} color="#1E90FF" />
-                          <Text style={styles.rewardText}>{quest.reward.experience} опыта</Text>
-                        </View>
-                      )}
-                      {quest.reward.money && (
-                        <View style={styles.rewardItem}>
-                          <Ionicons name="cash" size={12} color="#FFD700" />
-                          <Text style={styles.rewardText}>{quest.reward.money} руб</Text>
-                        </View>
-                      )}
-                      {quest.reward.respect && (
-                        <View style={styles.rewardItem}>
-                          <Ionicons name="trophy" size={12} color="#32CD32" />
-                          <Text style={styles.rewardText}>+{quest.reward.respect} уважения</Text>
-                        </View>
-                      )}
-                    </View>
-
-                    {/* Кнопка начать квест */}
-                    {quest.status === 'available' && (
-                      <Pressable
-                        style={styles.startQuestButton}
-                        onPress={() => handleQuestStart(quest)}
-                        android_ripple={{ color: '#87CEEB' }}
-                      >
-                        <LinearGradient
-                          colors={['#1E90FF', '#4169E1']}
-                          style={styles.startQuestButtonGradient}
-                        >
-                          <Text style={styles.startQuestButtonText}>Начать задание</Text>
-                        </LinearGradient>
-                      </Pressable>
+                  {/* Награды */}
+                  <View style={styles.rewardsContainer}>
+                    {quest.reward.experience && (
+                      <Text style={styles.rewardText}>⭐ {quest.reward.experience} опыта</Text>
                     )}
-                  </LinearGradient>
+                    {quest.reward.money && (
+                      <Text style={styles.rewardText}>💰 {quest.reward.money} руб</Text>
+                    )}
+                    {quest.reward.respect && (
+                      <Text style={styles.rewardText}>🏆 +{quest.reward.respect} уважения</Text>
+                    )}
+                  </View>
+
+                  {quest.status === 'available' && (
+                    <Pressable
+                      style={styles.startQuestButton}
+                      onPress={() => handleQuestStart(quest)}
+                    >
+                      <Text style={styles.startQuestButtonText}>Начать задание</Text>
+                    </Pressable>
+                  )}
                 </Pressable>
               ))}
             </ScrollView>
@@ -196,10 +149,7 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
             <View style={styles.questDetailsContainer}>
               <Text style={styles.sectionTitle}>Детали задания</Text>
               
-              <LinearGradient
-                colors={['rgba(0, 0, 0, 0.8)', 'rgba(0, 0, 0, 0.6)']}
-                style={styles.questDetailsCard}
-              >
+              <View style={styles.questDetailsCard}>
                 <Text style={styles.selectedQuestTitle}>{selectedQuest.title}</Text>
                 <Text style={styles.selectedQuestDescription}>{selectedQuest.description}</Text>
 
@@ -208,19 +158,10 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
                   <Text style={styles.objectivesTitle}>Задачи:</Text>
                   {selectedQuest.objectives.map((objective, index) => (
                     <View key={index} style={styles.objectiveItem}>
-                      <Ionicons 
-                        name={
-                          selectedQuest.status === 'completed' ? 'checkmark-circle' :
-                          selectedQuest.status === 'active' && index === 0 ? 'radio-button-on' :
-                          'radio-button-off'
-                        } 
-                        size={16} 
-                        color={
-                          selectedQuest.status === 'completed' ? '#32CD32' :
-                          selectedQuest.status === 'active' && index === 0 ? '#1E90FF' :
-                          '#666666'
-                        }
-                      />
+                      <Text style={styles.objectiveIcon}>
+                        {selectedQuest.status === 'completed' ? '✅' :
+                         selectedQuest.status === 'active' && index === 0 ? '🔘' : '⚪'}
+                      </Text>
                       <Text style={[
                         styles.objectiveText,
                         selectedQuest.status === 'completed' && styles.completedObjective,
@@ -235,52 +176,35 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
                 {/* Подробные награды */}
                 <View style={styles.detailedRewards}>
                   <Text style={styles.rewardsTitle}>Награды:</Text>
-                  <View style={styles.rewardsList}>
-                    {selectedQuest.reward.experience && (
-                      <View style={styles.detailedRewardItem}>
-                        <Ionicons name="star" size={16} color="#1E90FF" />
-                        <Text style={styles.detailedRewardText}>
-                          {selectedQuest.reward.experience} очков опыта
-                        </Text>
-                      </View>
-                    )}
-                    {selectedQuest.reward.money && (
-                      <View style={styles.detailedRewardItem}>
-                        <Ionicons name="cash" size={16} color="#FFD700" />
-                        <Text style={styles.detailedRewardText}>
-                          {selectedQuest.reward.money} рублей
-                        </Text>
-                      </View>
-                    )}
-                    {selectedQuest.reward.respect && (
-                      <View style={styles.detailedRewardItem}>
-                        <Ionicons name="trophy" size={16} color="#32CD32" />
-                        <Text style={styles.detailedRewardText}>
-                          +{selectedQuest.reward.respect} к уважению
-                        </Text>
-                      </View>
-                    )}
-                    {selectedQuest.reward.zone_knowledge && (
-                      <View style={styles.detailedRewardItem}>
-                        <Ionicons name="book" size={16} color="#9932CC" />
-                        <Text style={styles.detailedRewardText}>
-                          +{selectedQuest.reward.zone_knowledge} знания зоны
-                        </Text>
-                      </View>
-                    )}
-                  </View>
+                  {selectedQuest.reward.experience && (
+                    <Text style={styles.detailedRewardText}>
+                      ⭐ {selectedQuest.reward.experience} очков опыта
+                    </Text>
+                  )}
+                  {selectedQuest.reward.money && (
+                    <Text style={styles.detailedRewardText}>
+                      💰 {selectedQuest.reward.money} рублей
+                    </Text>
+                  )}
+                  {selectedQuest.reward.respect && (
+                    <Text style={styles.detailedRewardText}>
+                      🏆 +{selectedQuest.reward.respect} к уважению
+                    </Text>
+                  )}
+                  {selectedQuest.reward.zone_knowledge && (
+                    <Text style={styles.detailedRewardText}>
+                      📚 +{selectedQuest.reward.zone_knowledge} знания зоны
+                    </Text>
+                  )}
                 </View>
-              </LinearGradient>
+              </View>
             </View>
           )}
         </View>
 
         {/* Статистика игрока */}
         <View style={styles.playerStatsContainer}>
-          <LinearGradient
-            colors={['rgba(0, 0, 0, 0.9)', 'rgba(0, 0, 0, 0.7)']}
-            style={styles.playerStatsBackground}
-          >
+          <View style={styles.playerStatsBackground}>
             <Text style={styles.statsTitle}>Статистика игрока</Text>
             <View style={styles.statsGrid}>
               <View style={styles.statItem}>
@@ -300,9 +224,9 @@ export default function QuestSystem({ activeQuest, allQuests, player, onClose, u
                 <Text style={styles.statValue}>{player.reputation}</Text>
               </View>
             </View>
-          </LinearGradient>
+          </View>
         </View>
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -313,6 +237,7 @@ const styles = StyleSheet.create({
   },
   background: {
     flex: 1,
+    backgroundColor: '#2C2C2C',
     padding: 20,
   },
   header: {
@@ -330,6 +255,11 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  closeButtonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
   },
   content: {
     flex: 1,
@@ -350,15 +280,14 @@ const styles = StyleSheet.create({
   },
   questItem: {
     marginBottom: 12,
+    padding: 16,
     borderRadius: 12,
-    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#666666',
   },
   selectedQuest: {
-    borderWidth: 2,
     borderColor: '#1E90FF',
-  },
-  questItemBackground: {
-    padding: 16,
+    borderWidth: 2,
   },
   questHeader: {
     flexDirection: 'row',
@@ -373,12 +302,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 8,
   },
-  questStatusContainer: {
-    alignItems: 'flex-end',
-  },
   questStatusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -387,7 +311,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 10,
     fontWeight: 'bold',
-    marginLeft: 4,
   },
   questDescription: {
     color: '#CCCCCC',
@@ -410,6 +333,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
+    backgroundColor: '#32CD32',
     borderRadius: 3,
   },
   progressText: {
@@ -422,24 +346,17 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginBottom: 12,
   },
-  rewardItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 16,
-    marginBottom: 4,
-  },
   rewardText: {
     color: '#CCCCCC',
     fontSize: 10,
-    marginLeft: 4,
+    marginRight: 12,
+    marginBottom: 4,
   },
   startQuestButton: {
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  startQuestButtonGradient: {
+    backgroundColor: '#1E90FF',
     paddingHorizontal: 16,
     paddingVertical: 8,
+    borderRadius: 8,
     alignItems: 'center',
   },
   startQuestButtonText: {
@@ -451,9 +368,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   questDetailsCard: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     padding: 16,
     borderRadius: 12,
     flex: 1,
+    borderWidth: 1,
+    borderColor: '#666666',
   },
   selectedQuestTitle: {
     color: '#FFFFFF',
@@ -485,10 +405,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: 8,
   },
+  objectiveIcon: {
+    fontSize: 14,
+    marginRight: 8,
+  },
   objectiveText: {
     color: '#CCCCCC',
     fontSize: 14,
-    marginLeft: 8,
     flex: 1,
     lineHeight: 18,
   },
@@ -511,25 +434,20 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 8,
   },
-  rewardsList: {
-    flexDirection: 'column',
-  },
-  detailedRewardItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
   detailedRewardText: {
     color: '#CCCCCC',
     fontSize: 14,
-    marginLeft: 8,
+    marginBottom: 6,
   },
   playerStatsContainer: {
     marginTop: 20,
   },
   playerStatsBackground: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     padding: 16,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#666666',
   },
   statsTitle: {
     color: '#FFFFFF',

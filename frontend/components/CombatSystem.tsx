@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { gameData, NPC, Player } from '../data/gameData';
 import * as Haptics from 'expo-haptics';
@@ -33,7 +32,9 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
   const playerAttack = async (move: any) => {
     if (!isPlayerTurn || !combatActive) return;
 
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    } catch (e) {}
 
     const energyCost = move.energy_cost || 0;
     if (playerEnergy < energyCost) {
@@ -70,20 +71,20 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
     addToCombatLog(message);
     setIsPlayerTurn(false);
 
-    // Проверяем победу
     if (enemyHealth - damage <= 0) {
       setTimeout(() => endCombat('victory'), 1000);
       return;
     }
 
-    // Ход противника
     setTimeout(() => enemyTurn(), 1500);
   };
 
   const enemyTurn = async () => {
     if (!combatActive) return;
 
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {}
 
     const enemyDamage = Math.floor(10 + Math.random() * 15);
     const newPlayerHealth = Math.max(0, playerHealth - enemyDamage);
@@ -126,9 +127,11 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
   };
 
   const handleEscape = async () => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (e) {}
     
-    if (Math.random() > 0.3) { // 70% шанс убежать
+    if (Math.random() > 0.3) {
       addToCombatLog("Вы успешно сбежали из боя!");
       setTimeout(() => {
         onCombatEnd({
@@ -147,25 +150,19 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
     }
   };
 
-  const ProgressBar = ({ value, max, color }: { value: number, max: number, color: string[] }) => {
+  const ProgressBar = ({ value, max, color }: { value: number, max: number, color: string }) => {
     const percentage = Math.max(0, Math.min(100, (value / max) * 100));
     
     return (
       <View style={styles.progressBarBg}>
-        <LinearGradient
-          colors={color}
-          style={[styles.progressBarFill, { width: `${percentage}%` }]}
-        />
+        <View style={[styles.progressBarFill, { width: `${percentage}%`, backgroundColor: color }]} />
       </View>
     );
   };
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['#8B0000', '#2C2C2C', '#1a1a1a']}
-        style={styles.background}
-      >
+      <View style={styles.background}>
         {/* Заголовок боя */}
         <View style={styles.titleContainer}>
           <Text style={styles.title}>⚔️ ДРАКА!</Text>
@@ -175,69 +172,44 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
         {/* Статы персонажей */}
         <View style={styles.statsContainer}>
           {/* Игрок */}
-          <View style={styles.fighterContainer}>
-            <LinearGradient
-              colors={['#1E90FF', '#4169E1']}
-              style={styles.fighterCard}
-            >
-              <Text style={styles.fighterName}>{player.name}</Text>
-              
-              <View style={styles.statContainer}>
-                <Text style={styles.statLabel}>Здоровье</Text>
-                <Text style={styles.statValue}>{playerHealth}/100</Text>
-                <ProgressBar 
-                  value={playerHealth} 
-                  max={100} 
-                  color={['#32CD32', '#228B22']} 
-                />
-              </View>
-              
-              <View style={styles.statContainer}>
-                <Text style={styles.statLabel}>Энергия</Text>
-                <Text style={styles.statValue}>{playerEnergy}/100</Text>
-                <ProgressBar 
-                  value={playerEnergy} 
-                  max={100} 
-                  color={['#FFD700', '#FFA500']} 
-                />
-              </View>
-            </LinearGradient>
+          <View style={[styles.fighterCard, { backgroundColor: '#1E90FF' }]}>
+            <Text style={styles.fighterName}>{player.name}</Text>
+            
+            <View style={styles.statContainer}>
+              <Text style={styles.statLabel}>Здоровье</Text>
+              <Text style={styles.statValue}>{playerHealth}/100</Text>
+              <ProgressBar value={playerHealth} max={100} color='#32CD32' />
+            </View>
+            
+            <View style={styles.statContainer}>
+              <Text style={styles.statLabel}>Энергия</Text>
+              <Text style={styles.statValue}>{playerEnergy}/100</Text>
+              <ProgressBar value={playerEnergy} max={100} color='#FFD700' />
+            </View>
           </View>
 
           {/* Противник */}
-          <View style={styles.fighterContainer}>
-            <LinearGradient
-              colors={['#DC143C', '#B22222']}
-              style={styles.fighterCard}
-            >
-              <Text style={styles.fighterName}>{enemy.name}</Text>
-              
-              <View style={styles.statContainer}>
-                <Text style={styles.statLabel}>Здоровье</Text>
-                <Text style={styles.statValue}>{enemyHealth}/{enemy.health || 100}</Text>
-                <ProgressBar 
-                  value={enemyHealth} 
-                  max={enemy.health || 100} 
-                  color={['#32CD32', '#228B22']} 
-                />
-              </View>
-              
-              <View style={styles.statusContainer}>
-                <Text style={styles.statusText}>
-                  {enemy.hostile ? 'Враждебен' : 'Нейтрален'}
-                </Text>
-                <Text style={styles.typeText}>{enemy.type}</Text>
-              </View>
-            </LinearGradient>
+          <View style={[styles.fighterCard, { backgroundColor: '#DC143C' }]}>
+            <Text style={styles.fighterName}>{enemy.name}</Text>
+            
+            <View style={styles.statContainer}>
+              <Text style={styles.statLabel}>Здоровье</Text>
+              <Text style={styles.statValue}>{enemyHealth}/{enemy.health || 100}</Text>
+              <ProgressBar value={enemyHealth} max={enemy.health || 100} color='#32CD32' />
+            </View>
+            
+            <View style={styles.statusContainer}>
+              <Text style={styles.statusText}>
+                {enemy.hostile ? 'Враждебен' : 'Нейтрален'}
+              </Text>
+              <Text style={styles.typeText}>{enemy.type}</Text>
+            </View>
           </View>
         </View>
 
         {/* Лог боя */}
         <View style={styles.logContainer}>
-          <LinearGradient
-            colors={['rgba(0, 0, 0, 0.9)', 'rgba(0, 0, 0, 0.7)']}
-            style={styles.logBackground}
-          >
+          <View style={styles.logBackground}>
             <Text style={styles.logTitle}>Ход боя</Text>
             <ScrollView 
               style={styles.logScrollView}
@@ -249,7 +221,7 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
                 </View>
               ))}
             </ScrollView>
-          </LinearGradient>
+          </View>
         </View>
 
         {/* Действия в бою */}
@@ -266,57 +238,38 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
                   key={move.id}
                   style={[
                     styles.actionButton,
+                    {
+                      backgroundColor:
+                        move.id === 'punch' ? '#DC143C' :
+                        move.id === 'block' ? '#1E90FF' :
+                        '#8B00FF'
+                    },
                     playerEnergy < (move.energy_cost || 0) && styles.disabledButton
                   ]}
                   onPress={() => playerAttack(move)}
                   disabled={playerEnergy < (move.energy_cost || 0)}
-                  android_ripple={{ color: 'rgba(255, 255, 255, 0.3)' }}
                 >
-                  <LinearGradient
-                    colors={
-                      move.id === 'punch' ? ['#DC143C', '#B22222'] :
-                      move.id === 'block' ? ['#1E90FF', '#4169E1'] :
-                      ['#8B00FF', '#9932CC']
-                    }
-                    style={styles.actionButtonGradient}
-                  >
-                    <View style={styles.actionButtonContent}>
-                      <Ionicons 
-                        name={
-                          move.id === 'punch' ? 'flash' :
-                          move.id === 'block' ? 'shield' :
-                          'chatbubble'
-                        } 
-                        size={24} 
-                        color="#FFFFFF" 
-                      />
-                      <View style={styles.actionDetails}>
-                        <Text style={styles.actionName}>{move.name}</Text>
-                        <Text style={styles.actionDescription}>{move.description}</Text>
-                        <Text style={styles.actionCost}>
-                          {move.damage > 0 && `Урон: ${move.damage} | `}
-                          Энергия: -{move.energy_cost || 0}
-                        </Text>
-                      </View>
+                  <View style={styles.actionButtonContent}>
+                    <Text style={styles.actionIcon}>
+                      {move.id === 'punch' ? '👊' :
+                       move.id === 'block' ? '🛡️' :
+                       '💬'}
+                    </Text>
+                    <View style={styles.actionDetails}>
+                      <Text style={styles.actionName}>{move.name}</Text>
+                      <Text style={styles.actionDescription}>{move.description}</Text>
+                      <Text style={styles.actionCost}>
+                        {move.damage > 0 && `Урон: ${move.damage} | `}
+                        Энергия: -{move.energy_cost || 0}
+                      </Text>
                     </View>
-                  </LinearGradient>
+                  </View>
                 </Pressable>
               ))}
             </ScrollView>
 
-            {/* Кнопка побега */}
-            <Pressable
-              style={styles.escapeButton}
-              onPress={handleEscape}
-              android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
-            >
-              <LinearGradient
-                colors={['#4A4A4A', '#666666']}
-                style={styles.escapeButtonGradient}
-              >
-                <Ionicons name="exit" size={20} color="#FFFFFF" />
-                <Text style={styles.escapeButtonText}>Попытаться сбежать</Text>
-              </LinearGradient>
+            <Pressable style={styles.escapeButton} onPress={handleEscape}>
+              <Text style={styles.escapeButtonText}>Попытаться сбежать</Text>
             </Pressable>
           </View>
         )}
@@ -325,11 +278,6 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
         {combatActive && !isPlayerTurn && (
           <View style={styles.waitingContainer}>
             <Text style={styles.waitingText}>Ход противника...</Text>
-            <View style={styles.loadingDots}>
-              <View style={[styles.dot, styles.dotAnimated]} />
-              <View style={[styles.dot, styles.dotAnimated]} />
-              <View style={[styles.dot, styles.dotAnimated]} />
-            </View>
           </View>
         )}
 
@@ -340,7 +288,7 @@ export default function CombatSystem({ player, enemy, onCombatEnd }: Props) {
             <Text style={styles.resultText}>Возвращение к игре...</Text>
           </View>
         )}
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -351,6 +299,7 @@ const styles = StyleSheet.create({
   },
   background: {
     flex: 1,
+    backgroundColor: '#8B0000',
     padding: 20,
   },
   titleContainer: {
@@ -361,9 +310,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 32,
     fontWeight: 'bold',
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
   },
   subtitle: {
     color: '#CCCCCC',
@@ -375,14 +321,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 20,
   },
-  fighterContainer: {
+  fighterCard: {
     flex: 1,
     marginHorizontal: 8,
-  },
-  fighterCard: {
     padding: 16,
     borderRadius: 12,
-    elevation: 5,
   },
   fighterName: {
     color: '#FFFFFF',
@@ -436,6 +379,7 @@ const styles = StyleSheet.create({
   },
   logBackground: {
     flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     padding: 12,
     borderRadius: 8,
   },
@@ -474,22 +418,22 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     marginVertical: 6,
+    padding: 16,
     borderRadius: 8,
-    overflow: 'hidden',
   },
   disabledButton: {
     opacity: 0.5,
-  },
-  actionButtonGradient: {
-    padding: 16,
   },
   actionButtonContent: {
     flexDirection: 'row',
     alignItems: 'center',
   },
+  actionIcon: {
+    fontSize: 24,
+    marginRight: 12,
+  },
   actionDetails: {
     flex: 1,
-    marginLeft: 12,
   },
   actionName: {
     color: '#FFFFFF',
@@ -507,20 +451,15 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   escapeButton: {
-    marginTop: 12,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  escapeButtonGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#4A4A4A',
     padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 12,
   },
   escapeButtonText: {
     color: '#FFFFFF',
     fontSize: 14,
-    marginLeft: 8,
   },
   waitingContainer: {
     flex: 1,
@@ -530,20 +469,6 @@ const styles = StyleSheet.create({
   waitingText: {
     color: '#FFFFFF',
     fontSize: 18,
-    marginBottom: 16,
-  },
-  loadingDots: {
-    flexDirection: 'row',
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 4,
-  },
-  dotAnimated: {
-    opacity: 0.5,
   },
   resultContainer: {
     flex: 1,
