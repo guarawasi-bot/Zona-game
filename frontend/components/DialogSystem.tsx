@@ -7,7 +7,6 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { gameData, NPC, Player } from '../data/gameData';
 import * as Haptics from 'expo-haptics';
@@ -27,7 +26,6 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
   const currentDialogue = npc.dialogue[currentDialogueIndex];
 
   useEffect(() => {
-    // Показываем варианты ответов через 2 секунды
     const timer = setTimeout(() => {
       if (currentDialogueIndex === 0) {
         setShowChoices(true);
@@ -38,7 +36,9 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
   }, [currentDialogueIndex]);
 
   const handleChoice = async (choice: any) => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {}
     
     const newReputation = player.reputation + (choice.reputation_effect || 0);
     const newEnergy = player.energy - (choice.energy_cost || 0);
@@ -53,13 +53,11 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
       }
     });
 
-    // Показываем результат выбора
     const effectText = choice.reputation_effect > 0 ? "Репутация повышена!" : 
                       choice.reputation_effect < 0 ? "Репутация понижена!" : "Нейтральный ответ";
     
     Alert.alert(effectText, `Репутация: ${choice.reputation_effect || 0}\nУважение: ${choice.respect_effect || 0}`);
 
-    // Проверяем шанс драки
     if (choice.combat_chance && Math.random() * 100 < choice.combat_chance) {
       Alert.alert(
         "Драка!",
@@ -69,7 +67,6 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
       return;
     }
 
-    // Переходим к следующему диалогу или закрываем
     if (currentDialogueIndex < npc.dialogue.length - 1) {
       setCurrentDialogueIndex(prev => prev + 1);
       setShowChoices(false);
@@ -82,13 +79,13 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
     switch(type) {
       case 'guard':
       case 'sizo_guard':
-        return ['#DC143C', '#B22222'];
+        return '#DC143C';
       case 'boss':
       case 'vor':
       case 'pakhan':
-        return ['#FFD700', '#FFA500'];
+        return '#FFD700';
       default:
-        return ['#32CD32', '#228B22'];
+        return '#32CD32';
     }
   };
 
@@ -110,29 +107,22 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['#2C2C2C', '#1a1a1a', '#0f0f0f']}
-        style={styles.background}
-      >
+      <View style={styles.background}>
         {/* Кнопка возврата */}
         <Pressable
           style={styles.backButton}
           onPress={onClose}
-          android_ripple={{ color: 'rgba(255, 255, 255, 0.3)' }}
         >
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-          <Text style={styles.backButtonText}>Назад</Text>
+          <Text style={styles.backButtonText}>← Назад</Text>
         </Pressable>
 
         {/* Информация об NPC */}
         <View style={styles.npcInfoContainer}>
-          <View style={styles.npcAvatarContainer}>
-            <LinearGradient
-              colors={getNpcTypeColor(npc.type)}
-              style={styles.npcAvatar}
-            >
-              <Text style={styles.npcAvatarText}>{npc.name.charAt(0)}</Text>
-            </LinearGradient>
+          <View style={[
+            styles.npcAvatar,
+            { backgroundColor: getNpcTypeColor(npc.type) }
+          ]}>
+            <Text style={styles.npcAvatarText}>{npc.name.charAt(0)}</Text>
           </View>
           
           <View style={styles.npcDetails}>
@@ -146,10 +136,7 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
 
         {/* Диалоговое окно */}
         <View style={styles.dialogueContainer}>
-          <LinearGradient
-            colors={['#FFFFFF', '#F0F0F0']}
-            style={styles.dialogueBubble}
-          >
+          <View style={styles.dialogueBubble}>
             <ScrollView
               style={styles.dialogueScrollView}
               showsVerticalScrollIndicator={false}
@@ -158,10 +145,7 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
                 {currentDialogue}
               </Text>
             </ScrollView>
-          </LinearGradient>
-          
-          {/* Хвостик облачка */}
-          <View style={styles.bubbleTail} />
+          </View>
         </View>
 
         {/* Варианты ответов */}
@@ -176,61 +160,53 @@ export default function DialogSystem({ npc, player, onClose, onCombat, updateGam
               {gameData.dialogueChoices.map((choice, index) => (
                 <Pressable
                   key={choice.id}
-                  style={styles.choiceButton}
-                  onPress={() => handleChoice(choice)}
-                  android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
-                >
-                  <LinearGradient
-                    colors={
-                      choice.id === 'respectful' ? ['#1E90FF', '#4169E1'] :
-                      choice.id === 'aggressive' ? ['#DC143C', '#B22222'] :
-                      ['#4A4A4A', '#666666']
+                  style={[
+                    styles.choiceButton,
+                    {
+                      backgroundColor:
+                        choice.id === 'respectful' ? '#1E90FF' :
+                        choice.id === 'aggressive' ? '#DC143C' :
+                        '#4A4A4A'
                     }
-                    style={styles.choiceButtonGradient}
-                  >
-                    <Text style={styles.choiceText}>{choice.text}</Text>
-                    <View style={styles.choiceEffects}>
-                      {choice.reputation_effect !== 0 && (
-                        <Text style={styles.effectText}>
-                          Репутация: {choice.reputation_effect > 0 ? '+' : ''}{choice.reputation_effect}
-                        </Text>
-                      )}
-                      {choice.respect_effect !== 0 && (
-                        <Text style={styles.effectText}>
-                          Уважение: {choice.respect_effect > 0 ? '+' : ''}{choice.respect_effect}
-                        </Text>
-                      )}
-                      {choice.combat_chance && (
-                        <Text style={styles.warningText}>
-                          Риск драки: {choice.combat_chance}%
-                        </Text>
-                      )}
-                    </View>
-                  </LinearGradient>
+                  ]}
+                  onPress={() => handleChoice(choice)}
+                >
+                  <Text style={styles.choiceText}>{choice.text}</Text>
+                  <View style={styles.choiceEffects}>
+                    {choice.reputation_effect !== 0 && (
+                      <Text style={styles.effectText}>
+                        Репутация: {choice.reputation_effect > 0 ? '+' : ''}{choice.reputation_effect}
+                      </Text>
+                    )}
+                    {choice.respect_effect !== 0 && (
+                      <Text style={styles.effectText}>
+                        Уважение: {choice.respect_effect > 0 ? '+' : ''}{choice.respect_effect}
+                      </Text>
+                    )}
+                    {choice.combat_chance && (
+                      <Text style={styles.warningText}>
+                        Риск драки: {choice.combat_chance}%
+                      </Text>
+                    )}
+                  </View>
                 </Pressable>
               ))}
             </ScrollView>
           </View>
         )}
 
-        {/* Кнопка продолжить (если нет вариантов) */}
+        {/* Кнопка продолжить */}
         {!showChoices && (
           <View style={styles.continueContainer}>
             <Pressable
               style={styles.continueButton}
               onPress={() => setShowChoices(true)}
-              android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
             >
-              <LinearGradient
-                colors={['#4A4A4A', '#666666']}
-                style={styles.continueButtonGradient}
-              >
-                <Text style={styles.continueButtonText}>Продолжить</Text>
-              </LinearGradient>
+              <Text style={styles.continueButtonText}>Продолжить</Text>
             </Pressable>
           </View>
         )}
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -241,6 +217,7 @@ const styles = StyleSheet.create({
   },
   background: {
     flex: 1,
+    backgroundColor: '#2C2C2C',
     padding: 20,
     justifyContent: 'center',
   },
@@ -248,8 +225,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 40,
     left: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
@@ -258,7 +233,6 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     color: '#FFFFFF',
-    marginLeft: 8,
     fontSize: 16,
   },
   npcInfoContainer: {
@@ -267,16 +241,15 @@ const styles = StyleSheet.create({
     marginBottom: 30,
     paddingHorizontal: 20,
   },
-  npcAvatarContainer: {
-    marginRight: 20,
-  },
   npcAvatar: {
     width: 80,
     height: 80,
     borderRadius: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 5,
+    marginRight: 20,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
   npcAvatarText: {
     color: '#FFFFFF',
@@ -315,15 +288,11 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   dialogueBubble: {
+    backgroundColor: '#FFFFFF',
     maxWidth: '90%',
     minHeight: 100,
     padding: 20,
     borderRadius: 20,
-    elevation: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
     borderWidth: 3,
     borderColor: '#CCCCCC',
   },
@@ -335,17 +304,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 26,
     textAlign: 'center',
-  },
-  bubbleTail: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 20,
-    borderRightWidth: 20,
-    borderTopWidth: 20,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: '#FFFFFF',
-    marginTop: -1,
   },
   choicesContainer: {
     flex: 1,
@@ -362,11 +320,8 @@ const styles = StyleSheet.create({
   },
   choiceButton: {
     marginVertical: 8,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  choiceButtonGradient: {
     padding: 16,
+    borderRadius: 12,
   },
   choiceText: {
     color: '#FFFFFF',
@@ -393,12 +348,10 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   continueButton: {
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  continueButtonGradient: {
+    backgroundColor: '#4A4A4A',
     paddingHorizontal: 24,
     paddingVertical: 12,
+    borderRadius: 8,
   },
   continueButtonText: {
     color: '#FFFFFF',
