@@ -3,10 +3,12 @@ import DialogSystem from './DialogSystem';
 import QuestSystem from './QuestSystem';
 import CombatSystem from './CombatSystem';
 import MobileControls from './MobileControls';
+import PrisonJokes from './PrisonJokes';
 import { gameData } from '../mock';
 import { Card } from './ui/card';
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
+import { toast } from '../hooks/use-toast';
 
 const GameCanvas = ({ gameState, updateGameState, advanceStage }) => {
   const [viewMode, setViewMode] = useState('exploration'); // exploration, dialogue, combat, quest
